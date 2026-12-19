@@ -130,6 +130,20 @@ The code blocks are skeletons that show the shape of each layer, not a finished 
 
 Issues and pull requests are welcome. Keep Part B identical across templates of the same platform, and keep code skeletons compilable.
 
+## Author
+
+Developed by **Muhammad Farhan**.
+
+- LinkedIn: [linkedin.com/in/muhammedfarhan](https://www.linkedin.com/in/muhammedfarhan/)
+- Email: [farhan.chnd88@gmail.com](mailto:farhan.chnd88@gmail.com)
+
+### My apps
+
+These templates come from building real apps. Try them out:
+
+- [App Store (iOS)](https://apps.apple.com/us/developer/ali-naveed/id6803209852)
+- [Google Play (Android)](https://play.google.com/store/apps/collection/cluster?gsr=SmxqLFE2c0QzZndyclROaWJkK2J3RDZUNmRJK2VjTTM4TGRyenB6QmtGMTJ5eWM9sgI4ChsKF2NvbS5pbmhvdXNlYXBwLm5hbWF6bm93EAcSFwgBEhM2MjI1MjQ3MTkyMzI5NDgyMjEwGACwEgA%3D:S:ANO1ljKOkkx7VKTDDenpEmIr8Ta-ZgYjTA)
+
 ## License
 
 MIT. See [LICENSE](LICENSE).
