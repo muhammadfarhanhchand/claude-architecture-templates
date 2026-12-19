@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Architecture Advisor Agent</title>
+<meta name="claude:search" content="An advisor tool where you describe your app project and get a recommended architecture pattern (MVC, MVVM, MVP or VIPER), a platform choice (Swift, Kotlin, Flutter, React Native or React, plus a Laravel or Node.js backend), an implementation plan and a ready-to-copy CLAUDE.md rules file. Clean form with results cards. Also known as an app architecture recommender or software pattern picker.">
+<style>
+:root{--bg:#faf9f6;--card:#fff;--ink:#1f1d1a;--mute:#6b665f;--line:#e6e2da;--acc:#c4572d;--acc2:#2d6a5f;--code:#f3f1ec}
+@media (prefers-color-scheme:dark){:root{--bg:#171614;--card:#201f1c;--ink:#f1eee8;--mute:#a49e94;--line:#34322d;--acc:#e8825a;--acc2:#6bc4b2;--code:#12110f}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,Segoe UI,sans-serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{max-width:860px;margin:0 auto;padding:28px 18px 80px}
+h1{font-size:26px;margin:0 0 4px;letter-spacing:-.01em}
+.sub{color:var(--mute);margin:0 0 22px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
+label{display:block;font-weight:600;font-size:14px;margin:0 0 6px}
+textarea,select,input[type=text]{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit}
+textarea{min-height:150px;resize:vertical}
+textarea:focus,select:focus,input:focus{outline:2px solid var(--acc);outline-offset:1px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-top:14px}
+.hint{font-size:13px;color:var(--mute);margin-top:6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:6px 12px;font-size:13px;cursor:pointer}
+.chip:hover{border-color:var(--acc)}
+button.go{margin-top:16px;background:var(--acc);color:#fff;border:0;border-radius:10px;padding:12px 22px;font:inherit;font-weight:600;cursor:pointer}
+button.go:disabled{opacity:.6;cursor:wait}
+.status{margin-top:12px;color:var(--mute);font-size:14px}
+.err{color:#c0392b}
+</style>
+<div class="wrap">
+  <h1>Architecture Advisor</h1>
+  <p class="sub">Describe your project. Get a pattern (MVC / MVVM / MVP / VIPER), a platform (Swift / Kotlin / Flutter / React Native / React), a plan, and a CLAUDE.md.</p>
+
+  <div class="card">
+    <label for="ctx">Your project context</label>
+    <textarea id="ctx" placeholder="Example: A food delivery app with login, restaurant list, cart, live order tracking and payments. Team of 2 developers, need iOS and Android, launch in 3 months."></textarea>
+    <div class="chips" id="chips"></div>
+    <div class="row">
+      <div><label for="plat">Platform preference</label>
+        <select id="plat"><option>No preference (recommend)</option><option>Swift (iOS)</option><option>Kotlin (Android)</option><option>React Native (Expo)</option><option>React (web)</option><option>Flutter</option><option>Laravel (PHP backend)</option><option>Node.js (backend)</option></select></div>
+      <div><label for="pat">Pattern preference</label>
+        <select id="pat"><option>No preference (recommend)</option><option>MVC</option><option>MVVM</option><option>MVP</option><option>VIPER</option></select></div>
+      <div><label for="team">Team size</label>
+        <select id="team"><option>Solo</option><option selected>2-5 developers</option><option>6+ developers</option></select></div>
+      <div><label for="lvl">Experience</label>
+        <select id="lvl"><option>Beginner</option><option selected>Intermediate</option><option>Senior</option></select></div>
+    </div>
+    <button class="go" id="go">Get suggestions</button>
+    <div class="status" id="status" role="status"></div>
+  </div>
+
+  <div id="out"></div>
+</div>
+
+<style>
+.res h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);margin:0 0 8px}
+.big{font-size:22px;font-weight:700;margin:0}
+.pill{display:inline-block;background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc);border-radius:999px;padding:3px 11px;font-size:13px;font-weight:600;margin-right:6px}
+.pill.g{background:color-mix(in srgb,var(--acc2) 16%,transparent);color:var(--acc2)}
+.res ul,.res ol{margin:6px 0 0;padding-left:20px}
+.res li{margin:3px 0}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+pre{background:var(--code);border:1px solid var(--line);border-radius:10px;padding:14px;overflow:auto;font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;margin:8px 0 0;white-space:pre}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px}
+button.cp{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}
+button.cp:hover{border-color:var(--acc)}
+.lay{display:grid;grid-template-columns:150px 1fr;gap:6px 14px;margin-top:6px}
+.lay b{font-weight:600}
+@media (max-width:520px){.lay{grid-template-columns:1fr}}
+</style>
+
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)};
+  var examples=[
+    ["Food delivery","A food delivery app with login, restaurant list, cart, live order tracking and payments. Team of 2, need iOS and Android, launch in 3 months."],
+    ["Banking app","A banking app for iPhone with biometric login, transactions, transfers, strict security, a large team of 10 and long-term maintenance with high test coverage."],
+    ["Notes app","A simple personal notes app with folders and search, solo developer, offline only, weekend project."],
+    ["SaaS dashboard","A web admin dashboard with charts, tables, user roles and real-time notifications, team of 4 in a startup."]
+  ];
+  var chips=$("chips");
+  examples.forEach(function(e){
+    var b=document.createElement("button");b.type="button";b.className="chip";b.textContent=e[0];
+    b.onclick=function(){$("ctx").value=e[1];$("ctx").dispatchEvent(new Event("input",{bubbles:true}))};
+    chips.appendChild(b);
+  });
+
+  function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+  function card(title){var c=el("div","card res");if(title)c.appendChild(el("h2",null,title));return c}
+  function list(items,ordered){var u=el(ordered?"ol":"ul");(items||[]).forEach(function(t){u.appendChild(el("li",null,String(t)))});return u}
+  function copyBtn(getText){
+    var b=el("button","cp","Copy");b.type="button";
+    b.onclick=function(){try{navigator.clipboard.writeText(getText()).then(function(){b.textContent="Copied";setTimeout(function(){b.textContent="Copy"},1500)},function(){b.textContent="Select and copy"})}catch(e){b.textContent="Select and copy"}};
+    return b;
+  }
+
+  function render(r,mode){
+    var out=$("out");out.textContent="";
+    var c=card("Recommendation");
+    var p=el("p","big",(r.pattern&&r.pattern.name||"?")+" on "+(r.platform&&r.platform.name||"?"));
+    c.appendChild(p);
+    if(r.summary)c.appendChild(el("p",null,r.summary));
+    if(mode==="offline")c.appendChild(el("p","hint","Quick rule-based answer (Claude is not available in this view). Open the page in claude.ai for a tailored answer."));
+    out.appendChild(c);
+
+    var two=el("div","two");
+    var a=card("Why this pattern");
+    a.appendChild(list(r.pattern&&r.pattern.why));
+    if(r.pattern&&r.pattern.avoid&&r.pattern.avoid.length){a.appendChild(el("h2",null,"Watch out"));a.lastChild.style.marginTop="14px";a.appendChild(list(r.pattern.avoid))}
+    if(r.runnerUp){var ru=el("p",null);ru.style.marginTop="12px";ru.appendChild(el("span","pill g","Runner-up: "+(r.runnerUp.name||"")));ru.appendChild(document.createTextNode(r.runnerUp.whenToSwitch||""));a.appendChild(ru)}
+    two.appendChild(a);
+    var b=card("Why this platform");
+    b.appendChild(list(r.platform&&r.platform.why));
+    if(r.platform&&r.platform.tradeoffs&&r.platform.tradeoffs.length){var h=el("h2",null,"Trade-offs");h.style.marginTop="14px";b.appendChild(h);b.appendChild(list(r.platform.tradeoffs))}
+    if(r.platform&&r.platform.runnerUp){var rp=el("p",null);rp.style.marginTop="12px";rp.appendChild(el("span","pill g","Runner-up: "+r.platform.runnerUp));b.appendChild(rp)}
+    two.appendChild(b);out.appendChild(two);
+
+    var pl=r.plan||{};
+    if(pl.layers&&pl.layers.length){
+      var l=card("Layers for your project");var g=el("div","lay");
+      pl.layers.forEach(function(x){g.appendChild(el("b",null,x.name||""));g.appendChild(el("span",null,x.role||""))});
+      l.appendChild(g);out.appendChild(l);
+    }
+    if(pl.folderTree){var f=card("Folder structure");var bar=el("div","bar");bar.appendChild(el("span"));bar.appendChild(copyBtn(function(){return pl.folderTree}));f.appendChild(bar);f.appendChild(el("pre",null,pl.folderTree));out.appendChild(f)}
+    if(pl.dataFlow){var d=card("Data flow");d.appendChild(el("pre",null,pl.dataFlow));out.appendChild(d)}
+    var two2=el("div","two");
+    if(pl.buildOrder&&pl.buildOrder.length){var bo=card("Build order");bo.appendChild(list(pl.buildOrder,true));two2.appendChild(bo)}
+    var rl=card("Libraries and pitfalls");
+    if(pl.libraries&&pl.libraries.length)rl.appendChild(list(pl.libraries));
+    if(pl.pitfalls&&pl.pitfalls.length){var h2=el("h2",null,"Pitfalls");h2.style.marginTop="14px";rl.appendChild(h2);rl.appendChild(list(pl.pitfalls))}
+    two2.appendChild(rl);out.appendChild(two2);
+
+    if(r.claudeMd){
+      var m=card();var bar2=el("div","bar");bar2.appendChild(el("h2",null,"CLAUDE.md"));bar2.lastChild.style.margin="0";
+      bar2.appendChild(copyBtn(function(){return r.claudeMd}));m.appendChild(bar2);
+      m.appendChild(el("pre",null,r.claudeMd));
+      m.appendChild(el("p","hint","Save this as CLAUDE.md in your project root."));
+      out.appendChild(m);
+    }
+    out.scrollIntoView({behavior:"smooth",block:"start"});
+  }
+
+  /* ---------- offline fallback ---------- */
+  function fallback(ctx,o){
+    var t=(ctx+" "+o.plat+" "+o.pat).toLowerCase();
+    var plat="Flutter";
+    if(/swift|ios only|iphone only|iphone|ipad|healthkit|widget/.test(t)&&!/android/.test(t))plat="Swift";
+    else if(/kotlin|android only|jetpack|compose/.test(t)&&!/ios|iphone/.test(t))plat="Kotlin";
+    else if(/laravel|php/.test(t))plat="Laravel";
+    else if(/node|express|nestjs|backend api|rest api/.test(t))plat="Node.js";
+    else if(/react native|expo/.test(t))plat="React Native";
+    else if(/web|dashboard|saas|react|admin|browser/.test(t))plat="React";
+    else if(/android/.test(t)||/cross/.test(t))plat="Flutter";
+    if(/swift/.test(o.plat.toLowerCase()))plat="Swift";
+    if(/react/.test(o.plat.toLowerCase()))plat=/native|expo/.test(o.plat.toLowerCase())?"React Native":"React";
+    if(/flutter/.test(o.plat.toLowerCase()))plat="Flutter";
+    if(/kotlin/.test(o.plat.toLowerCase()))plat="Kotlin";
+    if(/laravel/.test(o.plat.toLowerCase()))plat="Laravel";
+    if(/node/.test(o.plat.toLowerCase()))plat="Node.js";
+    var pat="MVVM";
+    var big=/6\+/.test(o.team)||/large team|strict|high test|long-term|enterprise|bank/.test(t);
+    var tiny=/solo|simple|weekend|prototype|small/.test(t)||o.team==="Solo";
+    if(big&&plat==="Swift"&&o.lvl!=="Beginner")pat="VIPER";
+    else if(tiny&&plat==="Swift"&&/uikit/.test(t))pat="MVC";
+    if(/^(mvc|mvvm|mvp|viper)/i.test(o.pat))pat=o.pat.split(" ")[0].toUpperCase();
+    if(plat==="Laravel")pat="MVC";
+    if(plat==="Node.js")pat="LAYERED";
+    var rules={
+      MVC:["Model: data and domain rules only.","View: display and input only.","Controller: thin coordinator; extract services before it passes ~300 lines.","Views never call models or APIs directly."],
+      MVVM:["View renders ViewModel state and forwards intents; no business logic.","ViewModel owns screen state and logic; never imports UI types.","One ViewModel per screen; ViewModels never call each other.","Depend on services through protocols/interfaces."],
+      MVP:["View is passive and implements a protocol.","Presenter holds logic, talks to the View only via its protocol, holds it weakly.","One Presenter per screen, unit-tested with a mock View."],
+      LAYERED:["Routes -> Controller -> Service -> Repository; dependencies point down only.","Controllers handle HTTP only and call one service method.","Services hold business logic and never touch req/res.","Repositories are the only code that talks to the database.","Validate every input with a schema; one error shape for all responses."],
+      VIPER:["View passive; Interactor = business logic; Presenter = formatting; Entity = data; Router = navigation and wiring.","One module (5 files) per screen; modules talk through Routers.","Generate modules from a template."]
+    }[pat];
+    var tpl={"Swift/MVC":"swift-mvc","Swift/MVVM":"swift-mvvm","Swift/MVP":"swift-mvp","Kotlin/MVVM":"kotlin-mvvm","Kotlin/MVP":"kotlin-mvp","Flutter/MVVM":"flutter-mvvm","React Native/MVVM":"react-native-mvvm","Laravel/MVC":"laravel-mvc","Node.js/LAYERED":"node-layered"};
+    var md="# CLAUDE.md\n\n## Project\n"+ctx.trim()+"\n\n## Stack\n"+plat+"\n\n## Architecture: "+pat+" on "+plat+"\n\n## Global Rules\n- Organise by feature, then by layer.\n- One responsibility per type; files under ~300 lines.\n- No business logic in Views/UI.\n- Inject dependencies; no stateful singletons.\n- Handle every error path explicitly.\n- Every feature ships with unit tests for its logic layer.\n- Build and run tests before finishing a task.\n\n## "+pat+" Rules\n"+rules.map(function(x){return "- "+x}).join("\n")+"\n\n## Definition of Done\n- No warnings\n- Logic layer tested\n- No layer-boundary violations\n"+(tpl[plat+"/"+pat]?"\n## Full template\nFor the complete rules (network, security, User, DI, testing) copy templates/"+tpl[plat+"/"+pat]+"/CLAUDE.md from the repo.\n":"");
+    return {
+      summary:"Rule-based suggestion from the keywords in your description.",
+      pattern:{name:pat,why:rules,avoid:[]},
+      runnerUp:{name:pat==="MVVM"?"MVC":pat==="LAYERED"?"MVC":"MVVM",whenToSwitch:"Switch if the project turns out simpler or more complex than described."},
+      platform:{name:plat,why:["Matches the platform hints in your description."],tradeoffs:[],runnerUp:plat==="Flutter"?"React Native":plat==="React Native"?"Flutter":plat==="Laravel"?"Node.js":plat==="Node.js"?"Laravel":plat==="Kotlin"?"Flutter":"Flutter"},
+      plan:{},
+      claudeMd:md
+    };
+  }
+
+  /* ---------- Claude call ---------- */
+  var sampleP=null;
+  function getSample(){
+    if(!sampleP){try{sampleP=(window.claude&&window.claude.use)?window.claude.use("sample"):Promise.resolve(null)}catch(e){sampleP=Promise.resolve(null)}}
+    return sampleP;
+  }
+
+  function buildPrompt(ctx,o){
+    return "You are an Architecture Advisor for app projects. Based on the project context, recommend ONE architecture pattern from MVC, MVVM, MVP, VIPER and ONE platform from Swift (SwiftUI/UIKit), Kotlin (Jetpack Compose or Android Views), React (web), React Native (Expo SDK 58 / React Native 0.88, custom hooks as ViewModels + TanStack Query), Flutter (3.50 / Dart 3.14, Riverpod 3 Notifiers as ViewModels, Material from package:material_ui), Laravel (PHP backend: MVC + Service + Repository), Node.js (TypeScript backend: Routes -> Controller -> Service -> Repository). If the project is a mobile app that also needs its own API, mention the recommended backend in tradeoffs or runnerUp.\n\n"+
+    "Rules: declarative UI (SwiftUI, Flutter, React) usually fits MVVM. UIKit small app -> MVC; UIKit testable -> MVP or MVVM; UIKit big team -> VIPER. Never recommend VIPER for a solo dev or MVP unless asked, and say so. If the user's preferred pattern or platform is a poor fit, say so honestly and still plan for it if they insisted. If pattern and platform clash (e.g. VIPER on Flutter) flag it. Use the project's real feature names in layers, folder tree and CLAUDE.md. Be specific, not generic.\n\n"+
+    "PROJECT CONTEXT:\n"+ctx+"\n\nPlatform preference: "+o.plat+"\nPattern preference: "+o.pat+"\nTeam size: "+o.team+"\nExperience: "+o.lvl+"\n\n"+
+    "Return ONLY JSON with this exact shape:\n"+
+    '{"summary":"2-3 lines","pattern":{"name":"MVVM","why":["..."],"avoid":["pitfalls specific to this pattern here"]},"runnerUp":{"name":"...","whenToSwitch":"..."},"platform":{"name":"Swift|Kotlin|React|React Native|Flutter|Laravel|Node.js","why":["..."],"tradeoffs":["..."],"runnerUp":"..."},"plan":{"layers":[{"name":"OrderViewModel","role":"..."}],"folderTree":"text tree","dataFlow":"View -> ... text diagram","buildOrder":["step"],"libraries":["name: why"],"pitfalls":["..."]},"claudeMd":"full CLAUDE.md as markdown text with sections: Project, Stack, Architecture, Global Rules, Folder Structure, Do/Dont for the pattern, Testing, Definition of Done"}\n'+
+    "Keep each list to 3-6 items. claudeMd must be complete and ready to save.";
+  }
+
+  $("go").onclick=async function(){
+    var ctx=$("ctx").value.trim(),st=$("status"),btn=$("go");
+    st.className="status";
+    if(ctx.length<15){st.textContent="Please describe your project in a sentence or two first.";st.className="status err";return}
+    var o={plat:$("plat").value,pat:$("pat").value,team:$("team").value,lvl:$("lvl").value};
+    btn.disabled=true;st.textContent="Thinking about your project...";
+    try{
+      var sample=await getSample();
+      if(!sample){render(fallback(ctx,o),"offline");st.textContent="";return}
+      var r=await sample.json(buildPrompt(ctx,o),{modelTier:"default"});
+      if(!r||typeof r!=="object")throw new Error("bad");
+      render(r,"ai");st.textContent="";
+    }catch(e){
+      if(e&&e.code==="not_granted"){render(fallback(ctx,o),"offline");st.textContent="";}
+      else if(e&&e.code==="rate_limited"){st.textContent="Rate limited. Wait a minute and try again.";st.className="status err"}
+      else{st.textContent="Something went wrong. Showing a quick rule-based answer instead.";st.className="status err";try{render(fallback(ctx,o),"offline")}catch(_){}}
+    }finally{btn.disabled=false}
+  };
+})();
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
